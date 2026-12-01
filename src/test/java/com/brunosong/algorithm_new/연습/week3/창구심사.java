@@ -1,5 +1,6 @@
 package com.brunosong.algorithm_new.연습.week3;
 
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,12 +38,45 @@ import static org.junit.jupiter.api.Assertions.*;
  * [입출력 예 설명]
  * 입출력 예 #1: 12분이면 3분 창구가 4명, 8분 창구가 1명을 봐서 5명이 끝납니다. 11분이면 3명 + 1명 = 4명뿐입니다.
  */
+@Slf4j
 public class 창구심사 {
 
     public long solution(int n, int[] times) {
-        // 여기에 풀이를 작성합니다.
+        int minTime = times[0];
+        for (int t : times) {
+            minTime = Math.min(minTime, t);
+        }
 
-        return 0;
+        long left = 1;
+        long right = (long) minTime * n;
+
+        long answer = right;
+        while (left <= right) {
+            long  mid = left + (right - left) / 2;
+            boolean b = canFinish(mid, n, times);
+            if (b) {
+                // 여기는 끝난다.
+                answer = mid;
+                right = mid - 1;
+            } else {
+                // 여기는 안되기 때문에 시간을 늘린다.
+                left = mid + 1;
+            }
+        }
+        return answer;
+    }
+
+    private boolean canFinish(long T, int n, int[] times) {
+        long count = 0; // T분 동안 처리한 사람 수
+
+        for (int t : times) {
+            count += T / t;
+
+            if (count >= n) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---------------- 테스트 ----------------
